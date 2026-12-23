@@ -1,0 +1,61 @@
+name: Build Unsigned DynastyPlusV3BETA IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build unsigned archive
+        run: |
+          mkdir -p build
+          xcodebuild archive \
+            -project DynastyPlusV3BETA.xcodeproj \
+            -scheme DynastyPlusV3BETA \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/DynastyPlusV3BETA.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/unsigned/Payload
+          cp -R \
+            build/DynastyPlusV3BETA.xcarchive/Products/Applications/DynastyPlusV3BETA.app \
+            build/unsigned/Payload/
+          cd build/unsigned
+          zip -qry ../../DynastyPlusV3BETA.ipa Payload
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="3rd-beta-dynasty"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" DynastyPlusV3BETA.ipa --clobber
+          else
+            gh release create "$TAG" \
+              DynastyPlusV3BETA.ipa \
+              --title "3rd Beta DYNASTY" \
+              --notes "Unsigned DynastyPlus V3 Beta IPA" \
+              --target "$GITHUB_SHA"
+          fi

@@ -23,7 +23,7 @@ targets:
         CODE_SIGNING_REQUIRED: NO
         AD_HOC_CODE_SIGNING_ALLOWED: NO
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Dynasty+
+        INFOPLIST_KEY_CFBundleDisplayName: Dynasty
         INFOPLIST_KEY_UIRequiresPersistentWiFi: NO
         INFOPLIST_KEY_UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
